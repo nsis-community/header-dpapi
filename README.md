@@ -17,15 +17,6 @@ ${DPAPI.Unprotect} $1 $0         ; $1 = "s3cret"
 Needs only the System plugin that ships with NSIS. Registers are preserved,
 and failure sets the error flag.
 
-The layout mirrors an NSIS installation, so installing is copying the folders
-over yours:
-
-```
-Include/DPAPI/DPAPI.nsh       the header
-Examples/DPAPI/DPAPITest.nsi  round-trip test, doubles as the example
-Docs/DPAPI/Readme.md          the reference: macros, defines, limits
-```
-
 Read [Docs/DPAPI/Readme.md](Docs/DPAPI/Readme.md) for the compile-time defines
 (machine scope, secondary entropy) and the length limits.
 
