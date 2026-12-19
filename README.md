@@ -22,4 +22,4 @@ Read [Docs/DPAPI/Readme.md](Docs/DPAPI/Readme.md) for the compile-time defines
 
 ## Licence
 
-[The MIT License](LICESNE) - Feel free to use, modify, and distribute this code.
+[The MIT License](LICENSE) - Feel free to use, modify, and distribute this code.
