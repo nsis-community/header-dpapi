@@ -1,0 +1,75 @@
+name: smoke
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Linux only compiles: DPAPI itself needs a real Windows user profile.
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: nsis-dev/setup-nsis@v1
+      - run: makensis -WX -V2 -DOUTFILE=DPAPITest.exe Examples/DPAPI/DPAPITest.nsi
+
+  roundtrip:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # go-args gives the Go reference the same flags and entropy as defines,
+        # except on scope-mismatch.
+        include:
+          - name: default
+            large-strings: false
+            defines: ""
+            go-args: ""
+          - name: entropy
+            large-strings: false
+            defines: '-DDPAPI_ENTROPY=pepper'
+            go-args: "-entropy pepper"
+          - name: local-machine
+            large-strings: false
+            defines: "-DDPAPI_FLAGS=5"
+            go-args: "-flags 5"
+          # Header in machine scope, Go in user scope, so each side unprotects
+          # the other's blob with the other scope's flags.
+          - name: scope-mismatch
+            large-strings: false
+            defines: "-DDPAPI_FLAGS=5"
+            go-args: "-flags 1"
+          - name: large-strings
+            large-strings: true
+            defines: ""
+            go-args: ""
+    name: roundtrip (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: nsis-dev/setup-nsis@v1
+        with:
+          large-strings: ${{ matrix.large-strings }}
+      - uses: jdx/mise-action@v5
+        with:
+          working_directory: .github/interop
+      # bash: pwsh splits -DOUTFILE=DPAPITest.exe at the dot.
+      - shell: bash
+        run: makensis -WX -V2 -DOUTFILE=DPAPITest.exe ${{ matrix.defines }} Examples/DPAPI/DPAPITest.nsi
+      - name: run the round trip
+        shell: pwsh
+        run: |
+          # Piped, or pwsh neither waits for a GUI program nor sets $LASTEXITCODE.
+          .\Examples\DPAPI\DPAPITest.exe | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            throw "DPAPITest.exe exited $LASTEXITCODE (1 round trip, 2 empty string, 3 bad blob)"
+          }
+      - name: cross-check against golang.org/x/sys/windows
+        shell: bash
+        working-directory: .github/interop
+        run: |
+          makensis -WX -V2 ${{ matrix.defines }} Interop.nsi
+          go run . ${{ matrix.go-args }} protect go.b64
+          go run . ${{ matrix.go-args }} -unterminated protect go-unterminated.b64
+          ./Interop.exe || { echo "Interop.exe exited $? (1 read a Go blob, 2 unprotect, 3 wrong string, 4 protect, 5 write nsis.b64, 6 unterminated blob)"; exit 1; }
+          go run . ${{ matrix.go-args }} unprotect nsis.b64
