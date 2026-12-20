@@ -24,19 +24,19 @@ file by path.
 !include "DPAPI\DPAPI.nsh"
 
 Section
-  ${DPAPI.Protect} $0 "s3cret"       ; $0 = "AQAAANCMnd8BFdER..."
+  ${DPAPI.Protect} "s3cret" $0       ; $0 = "AQAAANCMnd8BFdER..."
   IfErrors done
   WriteINIStr "$INSTDIR\app.ini" "Settings" "Password" $0
 
-  ${DPAPI.Unprotect} $1 $0           ; $1 = "s3cret"
+  ${DPAPI.Unprotect} $0 $1           ; $1 = "s3cret"
 done:
 SectionEnd
 ```
 
 | Macro | Takes | Gives |
 | --- | --- | --- |
-| `${DPAPI.Protect} out plain` | plain text | base64 blob |
-| `${DPAPI.Unprotect} out blob` | base64 blob | plain text |
+| `${DPAPI.Protect} plain out` | plain text | base64 blob |
+| `${DPAPI.Unprotect} blob out` | base64 blob | plain text |
 
 Both clear the error flag on entry and set it on failure, and both return an
 empty string when they fail. A blob from another user, another machine, or a

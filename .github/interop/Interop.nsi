@@ -42,16 +42,16 @@ Function .onInit
   FileClose $0
   IfErrors fail_read
 
-  ${DPAPI.Unprotect} $2 $1
+  ${DPAPI.Unprotect} $1 $2
   IfErrors fail_unprotect
   StrCmpS $2 $R0 0 fail_mismatch
 
   ; Without a terminator the last character is the one at risk.
-  ${DPAPI.Unprotect} $2 $3
+  ${DPAPI.Unprotect} $3 $2
   IfErrors fail_unterminated
   StrCmpS $2 $R0 0 fail_unterminated
 
-  ${DPAPI.Protect} $1 $R0
+  ${DPAPI.Protect} $R0 $1
   IfErrors fail_protect
 
   FileOpen $0 "$EXEDIR\nsis.b64" w

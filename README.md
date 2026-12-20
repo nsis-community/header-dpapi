@@ -10,8 +10,8 @@ same machine can read it back, and store the result as base64.
 ```nsis
 !include "DPAPI\DPAPI.nsh"
 
-${DPAPI.Protect}   $0 "s3cret"   ; $0 = base64 blob
-${DPAPI.Unprotect} $1 $0         ; $1 = "s3cret"
+${DPAPI.Protect}   "s3cret" $0   ; $0 = base64 blob
+${DPAPI.Unprotect} $0 $1         ; $1 = "s3cret"
 ```
 
 Needs only the System plugin that ships with NSIS. Registers are preserved,

@@ -26,42 +26,42 @@ Function .onInit
   StrCpy $SECRET "pässwörd:with spaces & ümlauts"
 
   ; A secret survives the round trip.
-  ${DPAPI.Protect} $BLOB $SECRET
+  ${DPAPI.Protect} $SECRET $BLOB
   IfErrors fail_roundtrip
   StrCmpS $BLOB "" fail_roundtrip
   StrCmpS $BLOB $SECRET fail_roundtrip ; it is at least not the plain text
-  ${DPAPI.Unprotect} $R0 $BLOB
+  ${DPAPI.Unprotect} $BLOB $R0
   IfErrors fail_roundtrip
   StrCmpS $R0 $SECRET 0 fail_roundtrip
 
   ; Two blobs of the same secret differ: DPAPI salts.
-  ${DPAPI.Protect} $R1 $SECRET
+  ${DPAPI.Protect} $SECRET $R1
   IfErrors fail_roundtrip
   StrCmpS $R1 $BLOB fail_roundtrip
 
   ; An empty string is a value, not a failure.
-  ${DPAPI.Protect} $BLOB ""
+  ${DPAPI.Protect} "" $BLOB
   IfErrors fail_empty
   StrCmpS $BLOB "" fail_empty
-  ${DPAPI.Unprotect} $R0 $BLOB
+  ${DPAPI.Unprotect} $BLOB $R0
   IfErrors fail_empty
   StrCmpS $R0 "" 0 fail_empty
 
   ; Valid base64 that is not a DPAPI blob.
-  ${DPAPI.Unprotect} $R0 "bm9wZQ=="
+  ${DPAPI.Unprotect} "bm9wZQ==" $R0
   IfErrors 0 fail_reject
   StrCmpS $R0 "" 0 fail_reject
 
   ; Not base64 at all.
-  ${DPAPI.Unprotect} $R0 "@@@ not base64 @@@"
+  ${DPAPI.Unprotect} "@@@ not base64 @@@" $R0
   IfErrors 0 fail_reject
   StrCmpS $R0 "" 0 fail_reject
 
   ; The registers the functions work in are left as they were found.
   StrCpy $1 "keep me"
   StrCpy $4 "and me"
-  ${DPAPI.Protect} $R0 "x"
-  ${DPAPI.Unprotect} $R1 $R0
+  ${DPAPI.Protect} "x" $R0
+  ${DPAPI.Unprotect} $R0 $R1
   StrCmpS $1 "keep me" 0 fail_roundtrip
   StrCmpS $4 "and me" 0 fail_roundtrip
   StrCmpS $R1 "x" 0 fail_roundtrip

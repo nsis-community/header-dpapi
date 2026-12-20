@@ -7,8 +7,8 @@
 ;
 ; Needs the System plugin, which ships with NSIS. No other dependency.
 ;
-;   ${DPAPI.Protect}   $0 "s3cret"   ; $0 = base64 blob, "" + error flag on failure
-;   ${DPAPI.Unprotect} $1 $0         ; $1 = "s3cret",    "" + error flag on failure
+;   ${DPAPI.Protect}   "s3cret" $0   ; $0 = base64 blob, "" + error flag on failure
+;   ${DPAPI.Unprotect} $0 $1         ; $1 = "s3cret",    "" + error flag on failure
 ;
 ; Both clear the error flag on entry and set it on failure. Every register is
 ; preserved. See Docs/DPAPI/Readme.md for the compile-time defines.
@@ -18,7 +18,7 @@
 
 !include "Util.nsh"
 
-!define DPAPI_VERSION "1.0.0"
+!define DPAPI_VERSION "0.2.0"
 
 !define CRYPTPROTECT_UI_FORBIDDEN  0x1
 !define CRYPTPROTECT_LOCAL_MACHINE 0x4
@@ -166,7 +166,7 @@ DPAPI_Unprotect_done:
   Exch $0 ; caller's $0 back, result onto the stack
 !macroend
 
-!macro _DPAPI_Call BODY OUT IN
+!macro _DPAPI_Call BODY IN OUT
   Push `${IN}`
   ${CallArtificialFunction} ${BODY}
   Pop ${OUT}
